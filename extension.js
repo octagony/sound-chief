@@ -3,6 +3,7 @@ import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import Gvc from 'gi://Gvc';
 import Pango from 'gi://Pango';
+import Gio from 'gi://Gio';
 
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
@@ -17,10 +18,14 @@ export default class SoundChiefExtansion extends Extension {
     this._rows = new Map();
     this._streamToGroup = new Map();
 
+    const iconFile = Gio.File.new_for_path(`${this.path}/icons/logo.svg`);
+    const iconGicon = Gio.FileIcon.new(iconFile);
+
     this._indicator = new PanelMenu.Button(0.5, this.metadata.name, false);
+
     this._indicator.add_child(new St.Icon({
-      icon_name: "face-laugh-symbolic",
-      style_class: "system-status-icon",
+      gicon: iconGicon,
+      icon_size: 20,
     }));
 
     this._section = new PopupMenu.PopupMenuSection();

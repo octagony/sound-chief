@@ -1,21 +1,5 @@
-/* extension.js
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
- * SPDX-License-Identifier: GPL-2.0-or-later
- */
 import St from "gi://St";
+import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import Gvc from 'gi://Gvc';
 import Pango from 'gi://Pango';
@@ -31,13 +15,13 @@ export default class SoundChiefExtansion extends Extension {
   enable() {
     this._control = getMixerControl();
     this._rows = new Map();
-    this._indicator = new PanelMenu.Button(0.5, this.metadata.name, false);
+    this._streamToGroup = new Map();
 
-    const icon = new St.Icon({
+    this._indicator = new PanelMenu.Button(0.5, this.metadata.name, false);
+    this._indicator.add_child(new St.Icon({
       icon_name: "face-laugh-symbolic",
       style_class: "system-status-icon",
-    });
-    this._indicator.add_child(icon);
+    }));
 
     this._section = new PopupMenu.PopupMenuSection();
     this._indicator.menu.addMenuItem(this._section);
@@ -65,6 +49,8 @@ export default class SoundChiefExtansion extends Extension {
     this._indicator = null;
     this._rows?.clear();
     this._rows = null;
+    this._streamToGroup?.clear();
+    this._streamToGroup = null;
     this._section = null;
     this._empty = null;
   }
@@ -92,19 +78,31 @@ export default class SoundChiefExtansion extends Extension {
       return;
     }
 
+    const streamId = stream.get_id();
+    const groupKey = this._groupKey(stream);
+
+    if (this._streamToGroup.has(streamId)) {
+      return;
+    }
+
+    this._streamToGroup.set(streamId, groupKey);
+
+    const existingRow = this._rows.get(groupKey);
+
+    if (existingRow) {
+      existingRow.streams.set(streamId, stream);
+      stream.connectObject(
+        'notify::volume', () => this._onSyncGroup(groupKey),
+        'notify::is-muted', () => this._onSyncGroup(groupKey),
+        this);
+      this._onSyncGroup(groupKey);
+      return;
+    }
     const item = new PopupMenu.PopupBaseMenuItem(
       { reactive: true, activate: false, hover: false }
     );
 
     const icon = new St.Icon({ icon_size: 18, y_align: Clutter.ActorAlign.CENTER });
-    const gicon = stream.get_gicon();
-    if (gicon) {
-      icon.gicon = gicon;
-    }
-
-    if (!gicon) {
-      icon.icon_name = 'audio-x-generic-symbolic';
-    }
     item.add_child(icon);
 
     const name = new St.Label({ style_class: 'sc-name', y_align: Clutter.ActorAlign.CENTER });
@@ -116,18 +114,13 @@ export default class SoundChiefExtansion extends Extension {
       icon_name: 'audio-volume-high-symbolic',
       y_align: Clutter.ActorAlign.CENTER,
     });
-
     const muteButton = new St.Button({
       child: muteIcon,
       can_focus: true,
       style_class: 'sc-mute',
       y_align: Clutter.ActorAlign.CENTER,
     });
-    muteButton.connect('clicked', () => {
-      if (row && row.stream) {
-        row.stream.change_is_muted(!row.stream.is_muted);
-      }
-    });
+    muteButton.connect('clicked', () => this._toggleGroupMute(groupKey));
     muteButton.connect('enter-event', () => {
       global.stage.set_cursor_type(Clutter.CursorType.POINTER);
       return Clutter.EVENT_PROPAGATE;
@@ -146,40 +139,81 @@ export default class SoundChiefExtansion extends Extension {
     const percent = new St.Label({ style_class: 'sc-percent', y_align: Clutter.ActorAlign.CENTER });
     item.add_child(percent);
 
+    stream.connectObject(
+      'notify::volume', () => this._onSyncGroup(groupKey),
+      'notify::is-muted', () => this._onSyncGroup(groupKey),
+      this);
+
     const row = {
       item,
-      stream,
+      icon,
       name,
       percent,
       slider,
       muteIcon,
       dragging: false,
-      sliderHandlerId: 0
+      sliderHandlerId: 0,
+      streams: new Map([[streamId, stream]]),
     };
 
-    slider.connect('drag-begin', () => {
-      row.dragging = true;
-    });
+    slider.connect('drag-begin', () => { row.dragging = true; });
     slider.connect('drag-end', () => {
       row.dragging = false;
-      this._syncRow(row);
+      this._onSyncGroup(groupKey);
+    });
+    row.sliderHandlerId = slider.connect('notify::value', () => this._onSliderChanged(groupKey));
+
+    slider.connect('enter-event', () => {
+      global.stage.set_cursor_type(Clutter.CursorType.POINTER);
+      return Clutter.EVENT_PROPAGATE;
+    });
+    slider.connect('leave-event', () => {
+      global.stage.set_cursor_type(Clutter.CursorType.DEFAULT);
+      return Clutter.EVENT_PROPAGATE;
     });
 
-    row.sliderHandlerId = slider.connect('notify::value', () => this._onSliderChanged(row));
-
-    this._rows.set(stream.get_id(), row);
+    this._rows.set(groupKey, row);
     this._section.addMenuItem(item);
-    this._empty.visible = false;
-    this._onSync(row);
+    if (this._empty && !this._empty.is_destroyed) {
+      this._empty.visible = false;
+    }
+
+    this._onSyncGroup(groupKey);
   }
 
   _onStreamRemove(streamId) {
-    const row = this._rows.get(streamId);
+    const groupKey = this._streamToGroup.get(streamId);
+    if (!groupKey) {
+      return;
+    }
+
+    const row = this._rows.get(groupKey);
     if (!row) {
       return;
     }
 
-    this._rows.delete(streamId);
+    row.streams.delete(streamId);
+
+    if (row.streams.size === 0) {
+      this._onRemoveGroup(groupKey);
+    }
+
+    if (row.streams.size !== 0) {
+      this._onSyncGroup(groupKey);
+    }
+  }
+
+  _onRemoveGroup(groupKey) {
+    const row = this._rows.get(groupKey);
+    if (!row) {
+      return;
+    }
+
+    for (const streamId of row.streams.keys()) {
+      this._streamToGroup.delete(streamId);
+    }
+
+    this._rows.delete(groupKey);
 
     if (row.item && !row.item.is_destroyed) {
       row.item.destroy();
@@ -191,40 +225,96 @@ export default class SoundChiefExtansion extends Extension {
   }
 
   _onStreamChanged(streamId) {
-    const row = this._rows.get(streamId);
-    row && this._onSync(row);
+    const groupKey = this._streamToGroup.get(streamId);
+    groupKey && this._onSyncGroup(groupKey);
   }
 
-  _onSync(row) {
-    if (!row || row.dragging || (row.item && row.item.is_destroyed) || (!row.slider || !row.percent || !row.muteIcon)) {
+  _onSliderChanged(groupKey) {
+    const row = this._rows.get(groupKey);
+    if (!row) {
       return;
     }
-    const norm = this._control.get_vol_max_norm();
-    const ratio = row.stream.volume / norm;
 
-    row.name.text = row.stream.get_name() || 'Application';
-    row.percent.text = row.stream.is_muted ? '0%' : `${Math.round(ratio * 100)}%`;
-
-    row.slider.block_signal_handler(row.sliderHandlerId);
-    row.slider.value = row.stream.is_muted ? 0 : ratio;
-    row.slider.unblock_signal_handler(row.sliderHandlerId);
-
-    row.muteIcon.icon_name = row.stream.is_muted
-      ? 'audio-volume-muted-symbolic'
-      : 'audio-volume-high-symbolic';
-  }
-
-  _onSliderChanged(row) {
     const norm = this._control.get_vol_max_norm();
     const volume = Math.round(row.slider.value * norm);
 
-    row.stream.set_volume(volume);
-
-    if (volume > 0 && row.stream.is_muted) {
-      row.stream.change_is_muted(false);
+    for (const stream of row.streams.values()) {
+      stream.set_volume(volume);
+      if (volume > 0 && stream.is_muted) {
+        stream.change_is_muted(false);
+      }
+      stream.push_volume();
     }
 
-    row.stream.push_volume();
     row.percent.text = `${Math.round(row.slider.value * 100)}%`;
+  }
+
+  _groupKey(stream) {
+    return stream.get_application_id() || stream.get_name() || 'Default';
+  }
+
+  _updateGroupIcon(icon, stream) {
+    const appId = stream.get_application_id();
+    let gicon = null;
+
+    if (appId) {
+      const app = Shell.AppSystem.get_default().lookup_app(appId);
+      if (app) {
+        gicon = app.get_icon();
+      }
+    }
+
+    if (!gicon) {
+      gicon = stream.get_gicon();
+    }
+
+    if (gicon) {
+      icon.gicon = gicon;
+    }
+  }
+
+  _toggleGroupMute(groupKey) {
+    const row = this._rows.get(groupKey);
+    if (!row || row.streams.size === 0) {
+      return;
+    }
+
+    for (const stream of row.streams.values()) {
+      stream.change_is_muted(!row.streams.values().next().value.is_muted);
+    }
+  }
+
+  _onSyncGroup(groupKey) {
+    const row = this._rows.get(groupKey);
+    if (!row || row.dragging || (row.item && row.item.is_destroyed) || (row.streams.size === 0)) {
+      return;
+    }
+
+    const firstStream = row.streams.values().next().value;
+    const norm = this._control.get_vol_max_norm();
+    const ratio = firstStream.volume / norm;
+
+    const appId = firstStream.get_application_id();
+    let displayName;
+    if (appId) {
+      const app = Shell.AppSystem.get_default().lookup_app(appId);
+      displayName = app ? app.get_name() : appId;
+    }
+    if (!displayName) {
+      displayName = firstStream.get_name() || 'Application';
+    }
+
+    row.name.text = displayName;
+    row.percent.text = firstStream.is_muted ? 'muted' : `${Math.round(ratio * 100)}%`;
+
+    row.slider.block_signal_handler(row.sliderHandlerId);
+    row.slider.value = firstStream.is_muted ? 0 : ratio;
+    row.slider.unblock_signal_handler(row.sliderHandlerId);
+
+    row.muteIcon.icon_name = firstStream.is_muted
+      ? 'audio-volume-muted-symbolic'
+      : 'audio-volume-high-symbolic';
+
+    this._updateGroupIcon(row.icon, firstStream);
   }
 }

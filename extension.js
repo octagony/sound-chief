@@ -25,6 +25,7 @@ import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
+import { Slider } from "resource:///org/gnome/shell/ui/slider.js";
 
 export default class SoundChiefExtansion extends Extension {
   enable() {
@@ -92,9 +93,10 @@ export default class SoundChiefExtansion extends Extension {
     }
 
     const item = new PopupMenu.PopupBaseMenuItem(
-      { reactive: false, activate: false, can_focus: false });
+      { reactive: true, activate: false, hover: false }
+    );
 
-    const icon = new St.Icon({ icon_size: 16, y_align: Clutter.ActorAlign.CENTER });
+    const icon = new St.Icon({ icon_size: 18, y_align: Clutter.ActorAlign.CENTER });
     const gicon = stream.get_gicon();
     if (gicon) {
       icon.gicon = gicon;
@@ -106,9 +108,40 @@ export default class SoundChiefExtansion extends Extension {
     item.add_child(icon);
 
     const name = new St.Label({ style_class: 'sc-name', y_align: Clutter.ActorAlign.CENTER });
-
     name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     item.add_child(name);
+
+    const muteIcon = new St.Icon({
+      icon_size: 18,
+      icon_name: 'audio-volume-high-symbolic',
+      y_align: Clutter.ActorAlign.CENTER,
+    });
+
+    const muteButton = new St.Button({
+      child: muteIcon,
+      can_focus: true,
+      style_class: 'sc-mute',
+      y_align: Clutter.ActorAlign.CENTER,
+    });
+    muteButton.connect('clicked', () => {
+      if (row && row.stream) {
+        row.stream.change_is_muted(!row.stream.is_muted);
+      }
+    });
+    muteButton.connect('enter-event', () => {
+      global.stage.set_cursor_type(Clutter.CursorType.POINTER);
+      return Clutter.EVENT_PROPAGATE;
+    });
+    muteButton.connect('leave-event', () => {
+      global.stage.set_cursor_type(Clutter.CursorType.DEFAULT);
+      return Clutter.EVENT_PROPAGATE;
+    });
+
+    item.add_child(muteButton);
+
+    const slider = new Slider(0);
+    slider.add_style_class_name('sc-slider');
+    item.add_child(slider);
 
     const percent = new St.Label({ style_class: 'sc-percent', y_align: Clutter.ActorAlign.CENTER });
     item.add_child(percent);
@@ -117,8 +150,22 @@ export default class SoundChiefExtansion extends Extension {
       item,
       stream,
       name,
-      percent
+      percent,
+      slider,
+      muteIcon,
+      dragging: false,
+      sliderHandlerId: 0
     };
+
+    slider.connect('drag-begin', () => {
+      row.dragging = true;
+    });
+    slider.connect('drag-end', () => {
+      row.dragging = false;
+      this._syncRow(row);
+    });
+
+    row.sliderHandlerId = slider.connect('notify::value', () => this._onSliderChanged(row));
 
     this._rows.set(stream.get_id(), row);
     this._section.addMenuItem(item);
@@ -131,9 +178,16 @@ export default class SoundChiefExtansion extends Extension {
     if (!row) {
       return;
     }
+
     this._rows.delete(streamId);
-    row.item.destroy();
-    this._empty.visible = this._rows.size === 0;
+
+    if (row.item && !row.item.is_destroyed) {
+      row.item.destroy();
+    }
+
+    if (this._empty && !this._empty.is_destroyed) {
+      this._empty.visible = this._rows.size === 0;
+    }
   }
 
   _onStreamChanged(streamId) {
@@ -142,9 +196,35 @@ export default class SoundChiefExtansion extends Extension {
   }
 
   _onSync(row) {
+    if (!row || row.dragging || (row.item && row.item.is_destroyed) || (!row.slider || !row.percent || !row.muteIcon)) {
+      return;
+    }
     const norm = this._control.get_vol_max_norm();
     const ratio = row.stream.volume / norm;
-    row.name.text = row.stream.get_name() || row.stream.get_description() || 'Application';
-    row.percent.text = row.stream.is_muted ? 'muted' : `${Math.round(ratio * 100)}%`;
+
+    row.name.text = row.stream.get_name() || 'Application';
+    row.percent.text = row.stream.is_muted ? '0%' : `${Math.round(ratio * 100)}%`;
+
+    row.slider.block_signal_handler(row.sliderHandlerId);
+    row.slider.value = row.stream.is_muted ? 0 : ratio;
+    row.slider.unblock_signal_handler(row.sliderHandlerId);
+
+    row.muteIcon.icon_name = row.stream.is_muted
+      ? 'audio-volume-muted-symbolic'
+      : 'audio-volume-high-symbolic';
+  }
+
+  _onSliderChanged(row) {
+    const norm = this._control.get_vol_max_norm();
+    const volume = Math.round(row.slider.value * norm);
+
+    row.stream.set_volume(volume);
+
+    if (volume > 0 && row.stream.is_muted) {
+      row.stream.change_is_muted(false);
+    }
+
+    row.stream.push_volume();
+    row.percent.text = `${Math.round(row.slider.value * 100)}%`;
   }
 }

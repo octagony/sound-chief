@@ -1,7 +1,19 @@
 .sc-name {
-  width: 160px;
+  width: 100px;
 }
 .sc-percent {
-  width: 48px;
+  width: 36px;
   text-align: right;
+}
+.sc-mute {
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sc-mute:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.sc-slider {
+  min-width: 100px;
+  cursor: pointer;
 }

@@ -1,8 +1,6 @@
 {
-  "name": "sound-chief",
+  "name": "soundchief",
   "description": "Controlling sound from different applications in GNOME",
   "uuid": "soundchief@octagony.github.io",
-  "shell-version": [
-    "50"
-  ]
+  "shell-version": ["46", "47", "48", "49", "50", "51"]
 }

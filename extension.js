@@ -15,12 +15,36 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import St from "gi://St";
 
-export default class PlainExampleExtension extends Extension {
-    enable() {
-    }
+import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
+import * as Main from "resource:///org/gnome/shell/ui/main.js";
+import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
+import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 
-    disable() {
-    }
+export default class ExampleExtension extends Extension {
+  enable() {
+    this._indicator = new PanelMenu.Button(0.5, this.metadata.name, false);
+
+    const icon = new St.Icon({
+      icon_name: "face-laugh-symbolic",
+      style_class: "system-status-icon",
+    });
+    this._indicator.add_child(icon);
+
+    this._placeholder = new PopupMenu.PopupMenuItem("First item", {
+      reactive: false,
+      activate: false,
+      can_focus: false,
+    });
+
+    this._indicator.menu.addMenuItem(this._placeholder);
+
+    Main.panel.addToStatusArea(this.uuid, this._indicator);
+  }
+
+  disable() {
+    this._indicator?.destroy();
+    this._indicator = null;
+  }
 }

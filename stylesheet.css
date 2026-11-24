@@ -1,1 +1,7 @@
-/* Add your custom extension styling here */
+.sc-name {
+  width: 160px;
+}
+.sc-percent {
+  width: 48px;
+  text-align: right;
+}

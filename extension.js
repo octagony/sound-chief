@@ -19,7 +19,7 @@ export default class SoundChiefExtension extends Extension {
 
     this._indicator.add_child(new St.Icon({
       gicon: Gio.FileIcon.new(iconFile),
-      icon_size: 16,
+      icon_size: 18,
       style_class: 'system-status-icon',
     }));
 

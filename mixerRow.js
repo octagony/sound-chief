@@ -5,7 +5,7 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
-import { getAppGicon, setPointerCursor, getDisplayName } from './utils.js';
+import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon } from './utils.js';
 import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
@@ -136,6 +136,8 @@ export class MixerRow {
 		this._percent.text = volume < 1
 			? '0%'
 			: `${Math.round(this._slider.value * 100)}%`;
+
+		this._muteIcon.icon_name = getVolumeIcon(this._slider.value, volume < 1);
 	}
 
 	_onSync() {
@@ -159,9 +161,7 @@ export class MixerRow {
 		this._slider.value = first.is_muted ? 0 : ratio;
 		this._slider.unblock_signal_handler(this._sliderHandlerId);
 
-		this._muteIcon.icon_name = first.is_muted
-			? 'audio-volume-muted-symbolic'
-			: 'audio-volume-high-symbolic';
+		this._muteIcon.icon_name = getVolumeIcon(ratio, first.is_muted);
 
 		const gicon = getAppGicon(first);
 
@@ -178,7 +178,7 @@ export class MixerRow {
 		for (const stream of this.streams.values()) {
 			stream.disconnectObject(this);
 		}
-		
+
 		this.streams.clear();
 
 		if (!this._item.is_destroyed) {

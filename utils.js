@@ -7,7 +7,7 @@ export function getGroupKey(stream) {
 
 export function lookupApp(stream) {
 	const appId = stream.get_application_id();
-	
+
 	if (!appId) {
 		return;
 	}
@@ -34,4 +34,22 @@ export function setPointerCursor(actor) {
 		global.stage.set_cursor_type(Clutter.CursorType.DEFAULT);
 		return Clutter.EVENT_PROPAGATE;
 	});
+}
+
+export function getVolumeIcon(ratio, isMuted) {
+	if (isMuted || ratio <= 0) {
+		return 'audio-volume-muted-symbolic';
+	}
+
+	const percent = Math.round(ratio * 100);
+
+	if (percent <= 40) {
+		return 'audio-volume-low-symbolic';
+	}
+
+	if (percent <= 80) {
+		return 'audio-volume-medium-symbolic';
+	}
+
+	return 'audio-volume-high-symbolic';
 }

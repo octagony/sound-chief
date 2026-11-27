@@ -1,0 +1,129 @@
+import Gvc from 'gi://Gvc';
+
+import { MixerRow } from './mixerRow.js';
+import { getGroupKey } from './utils.js';
+
+export class MixerManager {
+	constructor(control, section, emptyItem) {
+		this._control = control;
+		this._section = section;
+		this._empty = emptyItem;
+		this._rows = new Map();
+		this._streamToGroup = new Map();
+
+		control.connectObject(
+			'state-changed', () => this._onRebuild(),
+			'stream-added', (c, id) => this._onStreamAdded(c.lookup_stream_id(id)),
+			'stream-removed', (c, id) => this._onStreamRemoved(id),
+			'stream-changed', (c, id) => this._onStreamChanged(id),
+			this);
+
+		this._onRebuild();
+	}
+
+	_onRebuild() {
+		for (const key of [...this._rows.keys()]) {
+			this._onRemoveRow(key);
+		}
+
+		if (this._control.get_state() !== Gvc.MixerControlState.READY) {
+			return;
+		}
+
+		for (const stream of this._control.get_sink_inputs()) {
+			this._onStreamAdded(stream);
+		}
+	}
+
+	_onStreamAdded(stream) {
+		if (!stream ||
+			!(stream instanceof Gvc.MixerSinkInput) ||
+			stream.is_event_stream ||
+			stream.is_virtual)
+			return;
+
+		const streamId = stream.get_id();
+
+		if (this._streamToGroup.has(streamId)) {
+			return;
+		}
+
+		const key = getGroupKey(stream);
+		this._streamToGroup.set(streamId, key);
+
+		const existing = this._rows.get(key);
+
+		if (existing) {
+			existing.addStream(stream);
+			return;
+		}
+
+		const row = new MixerRow(this._control, key, stream);
+		this._rows.set(key, row);
+		this._section.addMenuItem(row.item);
+		this._onUpdateEmpty();
+	}
+
+	_onStreamRemoved(streamId) {
+		const key = this._streamToGroup.get(streamId);
+
+		if (!key) {
+			return;
+		}
+
+		this._streamToGroup.delete(streamId);
+
+		const row = this._rows.get(key);
+
+		if (!row) {
+			return;
+		}
+
+		const removedStream = row.removeStream(streamId);
+
+		if (removedStream)
+			this._onRemoveRow(key);
+
+		if (!removedStream) {
+			row.sync();
+		}
+	}
+
+	_onStreamChanged(streamId) {
+		const key = this._streamToGroup.get(streamId);
+		this._rows.get(key)?.sync();
+	}
+
+	_onRemoveRow(key) {
+		const row = this._rows.get(key);
+
+		if (!row) {
+			return;
+		}
+
+		for (const id of row.streams.keys()) {
+			this._streamToGroup.delete(id);
+		}
+
+		this._rows.delete(key);
+		row.destroy();
+		this._onUpdateEmpty();
+	}
+
+	_onUpdateEmpty() {
+		if (this._empty && !this._empty.is_destroyed) {
+			this._empty.visible = this._rows.size === 0;
+		}
+	}
+
+	destroy() {
+		this._control.disconnectObject(this);
+
+		for (const row of this._rows.values()) {
+			row.destroy();
+		}
+
+		this._rows.clear();
+		this._streamToGroup.clear();
+	}
+}

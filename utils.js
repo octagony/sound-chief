@@ -1,0 +1,37 @@
+import Clutter from 'gi://Clutter';
+import Shell from 'gi://Shell';
+
+export function getGroupKey(stream) {
+	return stream.get_application_id() || stream.get_name() || 'Default';
+}
+
+export function lookupApp(stream) {
+	const appId = stream.get_application_id();
+	
+	if (!appId) {
+		return;
+	}
+
+	return Shell.AppSystem.get_default().lookup_app(appId);
+}
+
+export function getAppGicon(stream) {
+	const app = lookupApp(stream);
+	return app ? app.get_icon() : stream.get_gicon();
+}
+
+export function getDisplayName(stream) {
+	const app = lookupApp(stream);
+	return app ? app.get_name() : (stream.get_name() || 'Application');
+}
+
+export function setPointerCursor(actor) {
+	actor.connect('enter-event', () => {
+		global.stage.set_cursor_type(Clutter.CursorType.POINTER);
+		return Clutter.EVENT_PROPAGATE;
+	});
+	actor.connect('leave-event', () => {
+		global.stage.set_cursor_type(Clutter.CursorType.DEFAULT);
+		return Clutter.EVENT_PROPAGATE;
+	});
+}

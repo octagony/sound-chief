@@ -1,6 +1,8 @@
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 
+import { ALLOW_AMPLIFIED_KEY } from './constants.js';
+
 export function getGroupKey(stream) {
 	return stream.get_application_id() || stream.get_name() || 'Default';
 }
@@ -43,6 +45,10 @@ export function getVolumeIcon(ratio, isMuted) {
 
 	const percent = Math.round(ratio * 100);
 
+	if (percent > 100) {
+		return 'audio-volume-overamplified-symbolic';
+	}
+
 	if (percent <= 40) {
 		return 'audio-volume-low-symbolic';
 	}
@@ -52,4 +58,13 @@ export function getVolumeIcon(ratio, isMuted) {
 	}
 
 	return 'audio-volume-high-symbolic';
+}
+
+export function getMaxLevel(control, soundSettings) {
+	const norm = control.get_vol_max_norm();
+	const max = soundSettings.get_boolean(ALLOW_AMPLIFIED_KEY)
+		? control.get_vol_max_amplified()
+		: norm;
+
+	return max / norm;
 }

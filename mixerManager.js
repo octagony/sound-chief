@@ -2,14 +2,16 @@ import Gvc from 'gi://Gvc';
 
 import { MixerRow } from './mixerRow.js';
 import { getGroupKey } from './utils.js';
+import { ALLOW_AMPLIFIED_KEY } from './constants.js';
 
 export class MixerManager {
-	constructor(control, section, emptyItem) {
+	constructor(control, section, emptyItem, soundSettings) {
 		this._control = control;
 		this._section = section;
 		this._empty = emptyItem;
 		this._rows = new Map();
 		this._streamToGroup = new Map();
+		this._soundSettings = soundSettings;
 
 		control.connectObject(
 			'state-changed', () => this._onRebuild(),
@@ -17,6 +19,8 @@ export class MixerManager {
 			'stream-removed', (c, id) => this._onStreamRemoved(id),
 			'stream-changed', (c, id) => this._onStreamChanged(id),
 			this);
+
+		soundSettings.connectObject(`changed::${ALLOW_AMPLIFIED_KEY}`, () => this._onLimitsChanged(), this);
 
 		this._onRebuild();
 	}
@@ -58,7 +62,7 @@ export class MixerManager {
 			return;
 		}
 
-		const row = new MixerRow(this._control, key, stream);
+		const row = new MixerRow(this._control, key, stream, this._soundSettings);
 		this._rows.set(key, row);
 		this._section.addMenuItem(row.item);
 		this._onUpdateEmpty();
@@ -116,8 +120,15 @@ export class MixerManager {
 		}
 	}
 
+	_onLimitsChanged() {
+		for (const row of this._rows.values()) {
+			row.updateLimits();
+		}
+	}
+
 	destroy() {
 		this._control.disconnectObject(this);
+		this._soundSettings.disconnectObject(this);
 
 		for (const row of this._rows.values()) {
 			row.destroy();

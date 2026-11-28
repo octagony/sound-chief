@@ -5,19 +5,20 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
-import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon } from './utils.js';
+import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel } from './utils.js';
 import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
-	constructor(control, groupKey, stream) {
+	constructor(control, groupKey, stream, soundSettings) {
 		this._control = control;
 		this.groupKey = groupKey;
 		this.streams = new Map([[stream.get_id(), stream]]);
 		this.dragging = false;
+		this._soundSettings = soundSettings;
 
 		this._onBuildUI();
 		this._onConnectStream(stream);
-		this._onSync();
+		this._onUpdateLimits();
 	}
 
 	get item() {
@@ -172,6 +173,19 @@ export class MixerRow {
 		if (!gicon) {
 			this._icon.icon_name = 'audio-x-generic-symbolic';
 		}
+	}
+
+	_onUpdateLimits() {
+		const maxLevel = getMaxLevel(this._control, this._soundSettings);
+		this._slider.maximum_value = maxLevel;
+
+		this._slider.clearMarks();
+
+		if (maxLevel > 1) {
+			this._slider.addMark?.(1);
+		}
+
+		this._onSync();
 	}
 
 	_onDestroy() {

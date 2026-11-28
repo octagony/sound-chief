@@ -12,6 +12,7 @@ import { MixerManager } from './mixerManager.js';
 export default class SoundChiefExtension extends Extension {
   enable() {
     this._control = getMixerControl();
+    this._soundSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.sound' });
 
     const iconFile = Gio.File.new_for_path(`${this.path}/icons/logo.svg`);
 
@@ -36,7 +37,7 @@ export default class SoundChiefExtension extends Extension {
 
     this._section.addMenuItem(this._empty);
 
-    this._manager = new MixerManager(this._control, this._section, this._empty);
+    this._manager = new MixerManager(this._control, this._section, this._empty, this._soundSettings);
 
     Main.panel.addToStatusArea(this.uuid, this._indicator);
   }
@@ -51,5 +52,6 @@ export default class SoundChiefExtension extends Extension {
     this._control = null;
     this._section = null;
     this._empty = null;
+    this._soundSettings = null;
   }
 }

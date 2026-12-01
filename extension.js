@@ -17,10 +17,11 @@ export default class SoundChiefExtension extends Extension {
     const iconFile = Gio.File.new_for_path(`${this.path}/icons/logo.svg`);
 
     this._indicator = new PanelMenu.Button(0.5, this.metadata.name, false);
+    this._indicator.add_style_class_name('sc-panel-button');
 
     this._indicator.add_child(new St.Icon({
       gicon: Gio.FileIcon.new(iconFile),
-      icon_size: 18,
+      icon_size: 16,
       style_class: 'system-status-icon',
     }));
 

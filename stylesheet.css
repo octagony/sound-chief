@@ -17,3 +17,8 @@
   min-width: 100px;
   cursor: pointer;
 }
+.sc-panel-button {
+  -natural-hpadding: 1px;
+  -minimum-hpadding: 1px;
+  border-radius: 99px;
+}

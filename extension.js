@@ -41,6 +41,10 @@ export default class SoundChiefExtension extends Extension {
     this._manager = new MixerManager(this._control, this._section, this._empty, this._soundSettings);
 
     Main.panel.addToStatusArea(this.uuid, this._indicator);
+
+    this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    
+    this._indicator.menu.addAction('Open Settings', () => this.openPreferences());
   }
 
   disable() {

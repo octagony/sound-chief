@@ -2,5 +2,13 @@
   "name": "soundchief",
   "description": "Controlling sound from different applications in GNOME",
   "uuid": "soundchief@octagony.github.io",
-  "shell-version": ["46", "47", "48", "49", "50", "51"]
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.soundchief"
 }

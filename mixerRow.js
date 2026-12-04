@@ -125,7 +125,7 @@ export class MixerRow {
 				}
 			}
 
-			if (volume > 1) {
+			if (volume >= 1) {
 				stream.set_volume(volume);
 				if (stream.is_muted) {
 					stream.change_is_muted(false);

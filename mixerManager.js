@@ -5,13 +5,14 @@ import { getGroupKey } from './utils.js';
 import { ALLOW_AMPLIFIED_KEY } from './constants.js';
 
 export class MixerManager {
-	constructor(control, section, emptyItem, soundSettings) {
+	constructor(control, section, emptyItem, soundSettings, settings) {
 		this._control = control;
 		this._section = section;
 		this._empty = emptyItem;
 		this._rows = new Map();
 		this._streamToGroup = new Map();
 		this._soundSettings = soundSettings;
+		this._settings = settings;
 
 		control.connectObject(
 			'state-changed', () => this._onRebuild(),
@@ -21,6 +22,9 @@ export class MixerManager {
 			this);
 
 		soundSettings.connectObject(`changed::${ALLOW_AMPLIFIED_KEY}`, () => this._onLimitsChanged(), this);
+
+		settings.connectObject(
+			'changed::group-streams', () => this._onRebuild(), this);
 
 		this._onRebuild();
 	}
@@ -52,13 +56,16 @@ export class MixerManager {
 			return;
 		}
 
-		const key = getGroupKey(stream);
+		const key = this._settings.get_boolean('group-streams')
+			? getGroupKey(stream)
+			: `stream:${streamId}`;
+
 		this._streamToGroup.set(streamId, key);
 
 		const existing = this._rows.get(key);
 
 		if (existing) {
-			existing.addStream(stream);
+			existing._onAddStream(stream);
 			return;
 		}
 
@@ -85,17 +92,18 @@ export class MixerManager {
 
 		const removedStream = row.removeStream(streamId);
 
-		if (removedStream)
+		if (removedStream) {
 			this._onRemoveRow(key);
+		}
 
 		if (!removedStream) {
-			row.sync();
+			row._onSync();
 		}
 	}
 
 	_onStreamChanged(streamId) {
 		const key = this._streamToGroup.get(streamId);
-		this._rows.get(key)?.sync();
+		this._rows.get(key)._onSync();
 	}
 
 	_onRemoveRow(key) {
@@ -110,7 +118,9 @@ export class MixerManager {
 		}
 
 		this._rows.delete(key);
-		row.destroy();
+
+		row._onDestroy();
+
 		this._onUpdateEmpty();
 	}
 
@@ -122,16 +132,17 @@ export class MixerManager {
 
 	_onLimitsChanged() {
 		for (const row of this._rows.values()) {
-			row.updateLimits();
+			row._onUpdateLimits();
 		}
 	}
 
 	destroy() {
 		this._control.disconnectObject(this);
 		this._soundSettings.disconnectObject(this);
+		this._settings.disconnectObject(this);
 
 		for (const row of this._rows.values()) {
-			row.destroy();
+			row._onDestroy();
 		}
 
 		this._rows.clear();

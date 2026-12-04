@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema 
+		id="org.gnome.shell.extensions.soundchief"
+    path="/org/gnome/shell/extensions/soundchief/"
+	>
+    <key 
+			name="group-streams" 
+			type="b"
+		>
+      <default>true</default>
+      <summary>Group streams by application</summary>
+      <description>Show one row per application instead of one row per audio stream.</description>
+    </key>
+  </schema>
+</schemalist>

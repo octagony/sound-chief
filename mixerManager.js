@@ -69,7 +69,9 @@ export class MixerManager {
 			return;
 		}
 
-		const row = new MixerRow(this._control, key, stream, this._soundSettings);
+		const grouped = this._settings.get_boolean('group-streams');
+
+		const row = new MixerRow(this._control, key, stream, this._soundSettings, grouped);
 		this._rows.set(key, row);
 		this._section.addMenuItem(row.item);
 		this._onUpdateEmpty();
@@ -90,7 +92,7 @@ export class MixerManager {
 			return;
 		}
 
-		const removedStream = row.removeStream(streamId);
+		const removedStream = row._onRemoveStream(streamId);
 
 		if (removedStream) {
 			this._onRemoveRow(key);
@@ -103,7 +105,7 @@ export class MixerManager {
 
 	_onStreamChanged(streamId) {
 		const key = this._streamToGroup.get(streamId);
-		this._rows.get(key)._onSync();
+		this._rows.get(key)?._onSync();
 	}
 
 	_onRemoveRow(key) {

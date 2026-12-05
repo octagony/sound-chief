@@ -5,16 +5,17 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
-import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel } from './utils.js';
+import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel, getMediaLabel } from './utils.js';
 import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
-	constructor(control, groupKey, stream, soundSettings) {
+	constructor(control, groupKey, stream, soundSettings, grouped) {
 		this._control = control;
 		this.groupKey = groupKey;
 		this.streams = new Map([[stream.get_id(), stream]]);
 		this.dragging = false;
 		this._soundSettings = soundSettings;
+		this._grouped = grouped;
 
 		this._onBuildUI();
 		this._onConnectStream(stream);
@@ -32,9 +33,22 @@ export class MixerRow {
 		this._icon = new St.Icon({ icon_size: 18, y_align: Clutter.ActorAlign.CENTER });
 		this._item.add_child(this._icon);
 
-		this._name = new St.Label({ style_class: 'sc-name', y_align: Clutter.ActorAlign.CENTER });
+		const textBox = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
+			y_align: Clutter.ActorAlign.CENTER,
+			style_class: 'sc-text',
+		});
+
+		this._name = new St.Label({ style_class: 'sc-name' });
 		this._name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-		this._item.add_child(this._name);
+		textBox.add_child(this._name);
+
+		this._subtitle = new St.Label({ style_class: 'sc-subtitle' });
+		this._subtitle.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+		this._subtitle.opacity = 160;
+		textBox.add_child(this._subtitle);
+
+		this._item.add_child(textBox);
 
 		this._muteIcon = new St.Icon({
 			icon_size: 18,
@@ -154,6 +168,10 @@ export class MixerRow {
 		const ratio = first.volume / norm;
 
 		this._name.text = getDisplayName(first);
+		const media = this._grouped ? null : getMediaLabel(first);
+		this._subtitle.text = media ?? '';
+		this._subtitle.visible = !!media;
+
 		this._percent.text = first.is_muted
 			? '0%'
 			: `${Math.round(ratio * 100)}%`;
@@ -179,7 +197,7 @@ export class MixerRow {
 		const maxLevel = getMaxLevel(this._control, this._soundSettings);
 		this._slider.maximum_value = maxLevel;
 
-		this._slider.clearMarks();
+		this._slider.clearMarks?.();
 
 		if (maxLevel > 1) {
 			this._slider.addMark?.(1);

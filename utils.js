@@ -1,7 +1,7 @@
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 
-import { ALLOW_AMPLIFIED_KEY } from './constants.js';
+import { ALLOW_AMPLIFIED_KEY, GENERIC_MEDIA_NAMES } from './constants.js';
 
 export function getGroupKey(stream) {
 	return stream.get_application_id() || stream.get_name() || 'Default';
@@ -67,4 +67,15 @@ export function getMaxLevel(control, soundSettings) {
 		: norm;
 
 	return max / norm;
+}
+
+export function getMediaLabel(stream) {
+	const media = stream.get_description();
+	const app = getDisplayName(stream);
+
+	if (media && media !== app && !GENERIC_MEDIA_NAMES.includes(media)) {
+		return media;
+	}
+
+	return `#${stream.get_index()}`;
 }

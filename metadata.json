@@ -1,12 +1,9 @@
 {
-  "name": "soundchief",
+  "name": "SoundChief",
   "description": "Controlling sound from different applications in GNOME",
   "uuid": "soundchief@octagony.github.io",
+  "url": "https://github.com/octagony/sound-chief",
   "shell-version": [
-    "46",
-    "47",
-    "48",
-    "49",
     "50",
     "51"
   ],

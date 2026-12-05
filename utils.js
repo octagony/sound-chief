@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
+import Gio from 'gi://Gio';
 
 import { ALLOW_AMPLIFIED_KEY, GENERIC_MEDIA_NAMES } from './constants.js';
 
@@ -19,7 +20,26 @@ export function lookupApp(stream) {
 
 export function getAppGicon(stream) {
 	const app = lookupApp(stream);
-	return app ? app.get_icon() : stream.get_gicon();
+
+	if (app) {
+		return app.get_icon();
+	}
+
+	const name = stream.get_name();
+
+	if (name) {
+		const groups = Gio.DesktopAppInfo.search(name);
+
+		if (groups.length > 0 && groups[0].length > 0) {
+			const info = Gio.DesktopAppInfo.new(groups[0][0]);
+
+			if (info) {
+				return info.get_icon();
+			}
+		}
+	}
+
+	return stream.get_gicon();
 }
 
 export function getDisplayName(stream) {

@@ -9,7 +9,7 @@ import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLev
 import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
-	constructor(control, groupKey, stream, soundSettings, grouped) {
+	constructor(control, groupKey, stream, soundSettings, grouped, settings) {
 		this._control = control;
 		this.groupKey = groupKey;
 		this.streams = new Map([[stream.get_id(), stream]]);
@@ -17,6 +17,7 @@ export class MixerRow {
 		this._soundSettings = soundSettings;
 		this._grouped = grouped;
 		this._destroyed = false;
+		this._settings = settings;
 
 		this._onBuildUI();
 		this._onConnectStream(stream);
@@ -153,7 +154,7 @@ export class MixerRow {
 			? '0%'
 			: `${Math.round(this._slider.value * 100)}%`;
 
-		this._muteIcon.icon_name = getVolumeIcon(this._slider.value, volume < 1);
+		this._muteIcon.icon_name = getVolumeIcon(this._slider.value, volume < 1, this._settings);
 	}
 
 	_onSync() {
@@ -178,7 +179,7 @@ export class MixerRow {
 		this._slider.value = first.is_muted ? 0 : ratio;
 		this._slider.unblock_signal_handler(this._sliderHandlerId);
 
-		this._muteIcon.icon_name = getVolumeIcon(ratio, first.is_muted);
+		this._muteIcon.icon_name = getVolumeIcon(ratio, first.is_muted, this._settings);
 
 		const gicon = getAppGicon(first);
 

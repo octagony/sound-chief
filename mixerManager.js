@@ -24,7 +24,10 @@ export class MixerManager {
 		soundSettings.connectObject(`changed::${ALLOW_AMPLIFIED_KEY}`, () => this._onLimitsChanged(), this);
 
 		settings.connectObject(
-			'changed::group-streams', () => this._onRebuild(), this);
+			'changed::group-streams', () => this._onRebuild(),
+			'changed::icon-threshold-low', () => this._onRefreshIcons(),
+			'changed::icon-threshold-medium', () => this._onRefreshIcons(),
+			this);
 
 		this._onRebuild();
 	}
@@ -71,7 +74,7 @@ export class MixerManager {
 
 		const grouped = this._settings.get_boolean('group-streams');
 
-		const row = new MixerRow(this._control, key, stream, this._soundSettings, grouped);
+		const row = new MixerRow(this._control, key, stream, this._soundSettings, grouped, this._settings);
 		this._rows.set(key, row);
 		this._section.addMenuItem(row.item);
 		this._onUpdateEmpty();
@@ -135,6 +138,12 @@ export class MixerManager {
 	_onLimitsChanged() {
 		for (const row of this._rows.values()) {
 			row._onUpdateLimits();
+		}
+	}
+
+	_onRefreshIcons() {
+		for (const row of this._rows.values()) {
+			row._onSync();
 		}
 	}
 

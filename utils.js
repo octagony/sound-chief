@@ -58,7 +58,7 @@ export function setPointerCursor(actor) {
 	});
 }
 
-export function getVolumeIcon(ratio, isMuted) {
+export function getVolumeIcon(ratio, isMuted, settings) {
 	if (isMuted || ratio <= 0) {
 		return 'audio-volume-muted-symbolic';
 	}
@@ -69,11 +69,14 @@ export function getVolumeIcon(ratio, isMuted) {
 		return 'audio-volume-overamplified-symbolic';
 	}
 
-	if (percent <= 40) {
+	const low = settings.get_int('icon-threshold-low');
+	const medium = settings.get_int('icon-threshold-medium');
+
+	if (percent <= Math.min(low, medium)) {
 		return 'audio-volume-low-symbolic';
 	}
 
-	if (percent <= 80) {
+	if (percent <= Math.max(low, medium)) {
 		return 'audio-volume-medium-symbolic';
 	}
 

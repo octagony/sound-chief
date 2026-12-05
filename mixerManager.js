@@ -127,7 +127,7 @@ export class MixerManager {
 	}
 
 	_onUpdateEmpty() {
-		if (this._empty && !this._empty.is_destroyed) {
+		if (this._empty) {
 			this._empty.visible = this._rows.size === 0;
 		}
 	}
@@ -149,5 +149,7 @@ export class MixerManager {
 
 		this._rows.clear();
 		this._streamToGroup.clear();
+		this._section = null;
+		this._empty = null;
 	}
 }

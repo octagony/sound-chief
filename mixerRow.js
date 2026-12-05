@@ -16,6 +16,7 @@ export class MixerRow {
 		this.dragging = false;
 		this._soundSettings = soundSettings;
 		this._grouped = grouped;
+		this._destroyed = false;
 
 		this._onBuildUI();
 		this._onConnectStream(stream);
@@ -156,10 +157,7 @@ export class MixerRow {
 	}
 
 	_onSync() {
-		if (this.dragging || this.streams.size === 0) {
-			return;
-		}
-		if (this._item.is_destroyed) {
+		if (this._destroyed || this.dragging || this.streams.size === 0) {
 			return;
 		}
 
@@ -207,14 +205,17 @@ export class MixerRow {
 	}
 
 	_onDestroy() {
+		if (this._destroyed) {
+			return;
+		}
+
+		this._destroyed = true;
+
 		for (const stream of this.streams.values()) {
 			stream.disconnectObject(this);
 		}
 
 		this.streams.clear();
-
-		if (!this._item.is_destroyed) {
-			this._item.destroy();
-		}
+		this._item.destroy();
 	}
 }

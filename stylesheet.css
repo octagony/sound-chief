@@ -5,14 +5,12 @@
 .sc-mute {
   padding: 2px 6px;
   border-radius: 6px;
-  cursor: pointer;
 }
 .sc-mute:hover {
   background-color: rgba(255, 255, 255, 0.12);
 }
 .sc-slider {
   min-width: 100px;
-  cursor: pointer;
 }
 .sc-panel-button {
   -natural-hpadding: 1px;

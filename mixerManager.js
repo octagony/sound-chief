@@ -50,8 +50,9 @@ export class MixerManager {
 		if (!stream ||
 			!(stream instanceof Gvc.MixerSinkInput) ||
 			stream.is_event_stream ||
-			stream.is_virtual)
-			return;
+			stream.is_virtual) {
+				return;
+		}
 
 		const streamId = stream.get_id();
 

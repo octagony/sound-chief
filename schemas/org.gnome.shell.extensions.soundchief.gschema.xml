@@ -10,7 +10,7 @@
 		>
       <default>true</default>
       <summary>Group streams by application</summary>
-      <description>Show one row per application instead of one row per audio stream.</description>
+      <description>Show one row per application instead of one row per audio stream</description>
     </key>
 
     <key 
@@ -20,7 +20,7 @@
       <default>40</default>
       <range min="1" max="100"/>
       <summary>Low volume icon threshold</summary>
-      <description>Percent below which the low-volume icon is used.</description>
+      <description>Percent below which the low-volume icon is used</description>
     </key>
     
     <key 
@@ -30,7 +30,7 @@
       <default>80</default>
       <range min="1" max="100"/>
       <summary>Medium volume icon threshold</summary>
-      <description>Percent below which the medium-volume icon is used; above it, the high-volume icon.</description>
+      <description>Percent below which the medium-volume icon is used; above it, the high-volume icon</description>
     </key>
   </schema>
 </schemalist>

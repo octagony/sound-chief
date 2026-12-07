@@ -25,8 +25,8 @@ export class MixerManager {
 
 		settings.connectObject(
 			'changed::group-streams', () => this._onRebuild(),
-			'changed::icon-threshold-low', () => this._onRefreshIcons(),
-			'changed::icon-threshold-medium', () => this._onRefreshIcons(),
+			'changed::icon-threshold-low', () => this._onRefreshRows(),
+			'changed::icon-threshold-medium', () => this._onRefreshRows(),
 			this);
 
 		this._onRebuild();
@@ -51,7 +51,7 @@ export class MixerManager {
 			!(stream instanceof Gvc.MixerSinkInput) ||
 			stream.is_event_stream ||
 			stream.is_virtual) {
-				return;
+			return;
 		}
 
 		const streamId = stream.get_id();
@@ -142,7 +142,7 @@ export class MixerManager {
 		}
 	}
 
-	_onRefreshIcons() {
+	_onRefreshRows() {
 		for (const row of this._rows.values()) {
 			row._onSync();
 		}

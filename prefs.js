@@ -49,10 +49,26 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 		});
 		iconsGroup.add(mediumRow);
 
+		const appearanceGroup = new Adw.PreferencesGroup({
+			title: _('Appearance'),
+		});
+		page.add(appearanceGroup);
+
+		const widthRow = new Adw.SpinRow({
+			title: _('Text width'),
+			subtitle: _('Width of the name and media title column, in pixels'),
+			adjustment: new Gtk.Adjustment({
+				lower: 100, upper: 400,
+				step_increment: 10, page_increment: 50,
+			}),
+		});
+		appearanceGroup.add(widthRow);
+
 		window._settings = this.getSettings();
 		window._settings.bind('group-streams', row, 'active',
 			Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('icon-threshold-low', lowRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('icon-threshold-medium', mediumRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+		window._settings.bind('text-width', widthRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 	}
 }

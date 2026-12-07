@@ -35,22 +35,22 @@ export class MixerRow {
 		this._icon = new St.Icon({ icon_size: 18, y_align: Clutter.ActorAlign.CENTER });
 		this._item.add_child(this._icon);
 
-		const textBox = new St.BoxLayout({
+		this._textBox = new St.BoxLayout({
 			orientation: Clutter.Orientation.VERTICAL,
 			y_align: Clutter.ActorAlign.CENTER,
-			style_class: 'sc-text',
 		});
 
-		this._name = new St.Label({ style_class: 'sc-name' });
+		this._name = new St.Label();
 		this._name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-		textBox.add_child(this._name);
+		this._textBox.add_child(this._name);
+
 
 		this._subtitle = new St.Label({ style_class: 'sc-subtitle' });
 		this._subtitle.clutter_text.ellipsize = Pango.EllipsizeMode.END;
 		this._subtitle.opacity = 160;
-		textBox.add_child(this._subtitle);
+		this._textBox.add_child(this._subtitle);
 
-		this._item.add_child(textBox);
+		this._item.add_child(this._textBox);
 
 		this._muteIcon = new St.Icon({
 			icon_size: 18,
@@ -85,6 +85,8 @@ export class MixerRow {
 		});
 
 		this._sliderHandlerId = this._slider.connect('notify::value', () => this._onSliderChanged());
+
+		this._onUpdateWidth();
 	}
 
 	_onConnectStream(stream) {
@@ -203,6 +205,11 @@ export class MixerRow {
 		}
 
 		this._onSync();
+	}
+
+	_onUpdateWidth() {
+		const width = this._settings.get_int('text-width');
+		this._textBox.style = `width: ${width}px`;
 	}
 
 	_onDestroy() {

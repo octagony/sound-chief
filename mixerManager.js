@@ -27,6 +27,7 @@ export class MixerManager {
 			'changed::group-streams', () => this._onRebuild(),
 			'changed::icon-threshold-low', () => this._onRefreshRows(),
 			'changed::icon-threshold-medium', () => this._onRefreshRows(),
+			'changed::text-width', () => this._onUpdateWidths(),
 			this);
 
 		this._onRebuild();
@@ -145,6 +146,12 @@ export class MixerManager {
 	_onRefreshRows() {
 		for (const row of this._rows.values()) {
 			row._onSync();
+		}
+	}
+
+	_onUpdateWidths() {
+		for (const row of this._rows.values()) {
+			row._onUpdateWidth();
 		}
 	}
 

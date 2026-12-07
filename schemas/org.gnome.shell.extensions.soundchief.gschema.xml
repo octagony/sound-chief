@@ -32,5 +32,15 @@
       <summary>Medium volume icon threshold</summary>
       <description>Percent below which the medium-volume icon is used; above it, the high-volume icon</description>
     </key>
+
+    <key 
+      name="text-width" 
+      type="i"
+    >
+      <default>150</default>
+      <range min="100" max="400"/>
+      <summary>Text column width</summary>
+      <description>Width in pixels of the application name</description>
+    </key>
   </schema>
 </schemalist>

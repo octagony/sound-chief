@@ -47,6 +47,9 @@ export default class SoundChiefExtension extends Extension {
 
     this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
+    this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    this._indicator.menu.addSettingsAction('Sound Settings', 'gnome-sound-panel.desktop');
+
     this._indicator.menu.addAction('Open Settings', () => this.openPreferences());
 
     const place = () => placeIndicator(

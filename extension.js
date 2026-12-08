@@ -8,6 +8,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 
 import { MixerManager } from './mixerManager.js';
+import { placeIndicator } from './utils.js';
 
 export default class SoundChiefExtension extends Extension {
   enable() {
@@ -47,9 +48,22 @@ export default class SoundChiefExtension extends Extension {
     this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
     this._indicator.menu.addAction('Open Settings', () => this.openPreferences());
+
+    const place = () => placeIndicator(
+      this._indicator,
+      this._settings.get_string('panel-box'),
+      this._settings.get_int('panel-position'));
+
+    place();
+
+    this._settings.connectObject(
+      'changed::panel-box', place,
+      'changed::panel-position', place,
+      this);
   }
 
   disable() {
+    this._settings?.disconnectObject(this);
     this._manager?.destroy();
     this._manager = null;
 

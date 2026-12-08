@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import GioUnix from 'gi://GioUnix';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { ALLOW_AMPLIFIED_KEY, GENERIC_MEDIA_NAMES } from './constants.js';
 
@@ -101,4 +102,22 @@ export function getMediaLabel(stream) {
 	}
 
 	return `#${stream.get_index()}`;
+}
+
+export function placeIndicator(indicator, boxName, position) {
+	const boxes = {
+		left: Main.panel._leftBox,
+		center: Main.panel._centerBox,
+		right: Main.panel._rightBox,
+	};
+
+	const box = boxes[boxName] ?? Main.panel._rightBox;
+	const container = indicator.container ?? indicator;
+	const parent = container.get_parent();
+
+	if (parent) {
+		parent.remove_child(container);
+	}
+
+	box.insert_child_at_index(container, position);
 }

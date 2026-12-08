@@ -42,5 +42,29 @@
       <summary>Text column width</summary>
       <description>Width in pixels of the application name</description>
     </key>
+
+    <key 
+      name="panel-box" 
+      type="s"
+    >
+      <default>'right'</default>
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <summary>Panel box</summary>
+      <description>Which part of the top bar holds the indicator</description>
+    </key>
+
+    <key 
+      name="panel-position" 
+      type="i"
+    >
+      <default>0</default>
+      <range min="0" max="20"/>
+      <summary>Indicator position</summary>
+      <description>Index of the indicator within the chosen panel box</description>
+    </key>
   </schema>
 </schemalist>

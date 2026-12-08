@@ -93,7 +93,7 @@ export function getMaxLevel(control, soundSettings) {
 	return max / norm;
 }
 
-export function getMediaLabel(stream) {
+export function getMediaLabel(stream, ordinal) {
 	const media = stream.get_description();
 	const app = getDisplayName(stream);
 
@@ -101,7 +101,7 @@ export function getMediaLabel(stream) {
 		return media;
 	}
 
-	return `#${stream.get_index()}`;
+	return `#${ordinal}`;
 }
 
 export function placeIndicator(indicator, boxName, position) {

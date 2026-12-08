@@ -170,7 +170,7 @@ export class MixerRow {
 		const ratio = first.volume / norm;
 
 		this._name.text = getDisplayName(first);
-		const media = this._showSubtitle ? getMediaLabel(first) : null;
+		const media = this._showSubtitle ? getMediaLabel(first, this._ordinal) : null;
 		this._subtitle.text = media ?? '';
 		this._subtitle.visible = !!media;
 
@@ -213,8 +213,9 @@ export class MixerRow {
 		this._textBox.style = `width: ${width}px`;
 	}
 
-	_onShowSubtitle(show) {
+	_onShowSubtitle(show, ordinal) {
 		this._showSubtitle = show;
+		this._ordinal = ordinal;
 		this._onSync();
 	}
 

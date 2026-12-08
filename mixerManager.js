@@ -161,17 +161,18 @@ export class MixerManager {
 
 	_onRefreshSubtitles() {
 		const grouped = this._settings.get_boolean('group-streams');
+		const counts = new Map();
 
 		for (const row of this._rows.values()) {
-			let sameApp = 0;
+			counts.set(row.appKey, (counts.get(row.appKey) ?? 0) + 1);
+		}
 
-			for (const other of this._rows.values()) {
-				if (other.appKey === row.appKey) {
-					sameApp++;
-				}
-			}
+		const ordinals = new Map();
 
-			row._onShowSubtitle(!grouped && sameApp > 1);
+		for (const row of this._rows.values()) {
+			const n = (ordinals.get(row.appKey) ?? 0) + 1;
+			ordinals.set(row.appKey, n);
+			row._onShowSubtitle(!grouped && counts.get(row.appKey) > 1, n);
 		}
 	}
 

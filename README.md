@@ -18,3 +18,9 @@ SoundChief is a GNOME extension that allows for quick control of sound from vari
 - **Everything in the panel:** The system menu offers only the output volume. SoundChief lists every playing application right where your cursor already is.
 - **One row per app, or per tab:** Streams are grouped by application by default, but a single toggle splits them, and each row shows its media title.
 - **Highly customizable:** Panel position, icon size, menu width, volume-icon thresholds and unmute level are all adjustable in the extension settings.
+
+## Screenshots
+
+![SoundChief in action](screenshots/1.png)
+
+![Settings window](screenshots/2.png)

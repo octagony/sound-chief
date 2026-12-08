@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 SoundChief contributors
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 

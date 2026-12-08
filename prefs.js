@@ -96,6 +96,21 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 			window._settings.set_string('panel-box', boxValues[boxRow.selected]);
 		});
 
+		const behaviorGroup = new Adw.PreferencesGroup({
+			title: _('Behavior'),
+		});
+		page.add(behaviorGroup);
+
+		const unmuteRow = new Adw.SpinRow({
+			title: _('Unmute volume'),
+			subtitle: _('Volume restored when unmuting a silent application'),
+			adjustment: new Gtk.Adjustment({
+				lower: 1, upper: 100,
+				step_increment: 1, page_increment: 10,
+			}),
+		});
+		behaviorGroup.add(unmuteRow);
+
 		window._settings.bind('group-streams', row, 'active',
 			Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('icon-threshold-low', lowRow, 'value', Gio.SettingsBindFlags.DEFAULT);
@@ -103,5 +118,6 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 		window._settings.bind('text-width', widthRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('panel-position', positionRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('show-percent', percentRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+		window._settings.bind('unmute-volume', unmuteRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 	}
 }

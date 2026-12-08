@@ -75,5 +75,15 @@
       <summary>Show volume percentage</summary>
       <description>Show the numeric volume percentage next to the slider</description>
     </key>
+
+    <key 
+      name="unmute-volume" 
+      type="i"
+    >
+      <default>25</default>
+      <range min="1" max="100"/>
+      <summary>Unmute volume</summary>
+      <description>Volume percent restored when unmuting a silent stream</description>
+    </key>
   </schema>
 </schemalist>

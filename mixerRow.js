@@ -6,7 +6,6 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
 import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel, getMediaLabel, getGroupKey } from './utils.js';
-import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
 	constructor(control, groupKey, stream, soundSettings, settings) {
@@ -219,6 +218,25 @@ export class MixerRow {
 		this._showSubtitle = show;
 		this._ordinal = ordinal;
 		this._onSync();
+	}
+
+	_onToggleMute() {
+		if (this.streams.size === 0) {
+			return;
+		}
+
+		const first = this.streams.values().next().value;
+		const newMuted = !first.is_muted;
+		const norm = this._control.get_vol_max_norm();
+		const restore = Math.round(this._settings.get_int('unmute-volume') / 100 * norm);
+
+		for (const stream of this.streams.values()) {
+			if (!newMuted && stream.volume === 0) {
+				stream.set_volume(restore);
+				stream.push_volume();
+			}
+			stream.change_is_muted(newMuted);
+		}
 	}
 
 	_onDestroy() {

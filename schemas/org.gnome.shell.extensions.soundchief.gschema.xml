@@ -66,5 +66,14 @@
       <summary>Indicator position</summary>
       <description>Index of the indicator within the chosen panel box</description>
     </key>
+
+    <key 
+      name="show-percent" 
+      type="b"
+    >
+      <default>true</default>
+      <summary>Show volume percentage</summary>
+      <description>Show the numeric volume percentage next to the slider</description>
+    </key>
   </schema>
 </schemalist>

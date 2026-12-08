@@ -28,6 +28,7 @@ export class MixerManager {
 			'changed::icon-threshold-low', () => this._onRefreshRows(),
 			'changed::icon-threshold-medium', () => this._onRefreshRows(),
 			'changed::text-width', () => this._onUpdateWidths(),
+			'changed::show-percent', () => this._onRefreshRows(),
 			this);
 
 		this._onRebuild();

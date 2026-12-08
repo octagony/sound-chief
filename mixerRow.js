@@ -193,6 +193,8 @@ export class MixerRow {
 		if (!gicon) {
 			this._icon.icon_name = 'audio-x-generic-symbolic';
 		}
+
+		this._percent.visible = this._settings.get_boolean('show-percent');
 	}
 
 	_onUpdateLimits() {

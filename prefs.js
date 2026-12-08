@@ -54,6 +54,7 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 		const appearanceGroup = new Adw.PreferencesGroup({
 			title: _('Appearance'),
 		});
+
 		page.add(appearanceGroup);
 
 		const widthRow = new Adw.SpinRow({
@@ -65,6 +66,12 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 			}),
 		});
 		appearanceGroup.add(widthRow);
+
+		const percentRow = new Adw.SwitchRow({
+			title: _('Show percentage'),
+			subtitle: _('Show the numeric volume next to the slider'),
+		});
+		appearanceGroup.add(percentRow);
 
 		const boxRow = new Adw.ComboRow({
 			title: _('Panel box'),
@@ -95,5 +102,6 @@ export default class SoundChiefPreferences extends ExtensionPreferences {
 		window._settings.bind('icon-threshold-medium', mediumRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('text-width', widthRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 		window._settings.bind('panel-position', positionRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+		window._settings.bind('show-percent', percentRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 	}
 }

@@ -21,6 +21,6 @@ SoundChief is a GNOME extension that allows for quick control of sound from vari
 
 ## Screenshots
 
-![SoundChief in action](screenshots/1.png)
+![SoundChief panel](https://github.com/user-attachments/assets/41c0783d-6e29-4c74-839b-d5c8f469a1bd)
 
-![Settings window](screenshots/2.png)
+![Settings panel](https://github.com/user-attachments/assets/3558fdd5-6ca9-4a11-a5ee-c8b8148379ca)

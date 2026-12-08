@@ -1,0 +1,27 @@
+{
+  "name": "soundchief",
+  "version": "0.0.5",
+  "description": "Controlling sound from different applications in GNOME",
+  "author": "octagony",
+  "type": "module",
+  "private": "true",
+  "bugs": {
+    "url": "https://github.com/octagony/sound-chief/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/octagony/sound-chief.git"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write '**/*.js'",
+    "format:check": "prettier --check '**/*.js'"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "prettier": "^3.0.0"
+  }
+}

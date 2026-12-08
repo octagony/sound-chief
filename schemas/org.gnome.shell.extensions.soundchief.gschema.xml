@@ -60,7 +60,7 @@
     <key 
       name="panel-position" 
       type="i"
-    >
+    > 
       <default>0</default>
       <range min="0" max="20"/>
       <summary>Indicator position</summary>

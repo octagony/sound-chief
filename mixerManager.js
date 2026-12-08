@@ -45,6 +45,8 @@ export class MixerManager {
 		for (const stream of this._control.get_sink_inputs()) {
 			this._onStreamAdded(stream);
 		}
+
+		this._onRefreshSubtitles();
 	}
 
 	_onStreamAdded(stream) {
@@ -71,15 +73,15 @@ export class MixerManager {
 
 		if (existing) {
 			existing._onAddStream(stream);
+			this._onRefreshSubtitles();
 			return;
 		}
 
-		const grouped = this._settings.get_boolean('group-streams');
-
-		const row = new MixerRow(this._control, key, stream, this._soundSettings, grouped, this._settings);
+		const row = new MixerRow(this._control, key, stream, this._soundSettings, this._settings);
 		this._rows.set(key, row);
 		this._section.addMenuItem(row.item);
 		this._onUpdateEmpty();
+		this._onRefreshSubtitles();
 	}
 
 	_onStreamRemoved(streamId) {
@@ -106,6 +108,8 @@ export class MixerManager {
 		if (!removedStream) {
 			row._onSync();
 		}
+
+		this._onRefreshSubtitles();
 	}
 
 	_onStreamChanged(streamId) {
@@ -152,6 +156,22 @@ export class MixerManager {
 	_onUpdateWidths() {
 		for (const row of this._rows.values()) {
 			row._onUpdateWidth();
+		}
+	}
+
+	_onRefreshSubtitles() {
+		const grouped = this._settings.get_boolean('group-streams');
+
+		for (const row of this._rows.values()) {
+			let sameApp = 0;
+
+			for (const other of this._rows.values()) {
+				if (other.appKey === row.appKey) {
+					sameApp++;
+				}
+			}
+
+			row._onShowSubtitle(!grouped && sameApp > 1);
 		}
 	}
 

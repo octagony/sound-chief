@@ -5,17 +5,18 @@ import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 
-import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel, getMediaLabel } from './utils.js';
+import { getAppGicon, setPointerCursor, getDisplayName, getVolumeIcon, getMaxLevel, getMediaLabel, getGroupKey } from './utils.js';
 import { UNMUTE_DEFAULT_VOLUME } from './constants.js';
 
 export class MixerRow {
-	constructor(control, groupKey, stream, soundSettings, grouped, settings) {
+	constructor(control, groupKey, stream, soundSettings, settings) {
 		this._control = control;
 		this.groupKey = groupKey;
+		this.appKey = getGroupKey(stream);
 		this.streams = new Map([[stream.get_id(), stream]]);
 		this.dragging = false;
 		this._soundSettings = soundSettings;
-		this._grouped = grouped;
+		this._showSubtitle = false;
 		this._destroyed = false;
 		this._settings = settings;
 
@@ -169,7 +170,7 @@ export class MixerRow {
 		const ratio = first.volume / norm;
 
 		this._name.text = getDisplayName(first);
-		const media = this._grouped ? null : getMediaLabel(first);
+		const media = this._showSubtitle ? getMediaLabel(first) : null;
 		this._subtitle.text = media ?? '';
 		this._subtitle.visible = !!media;
 
@@ -210,6 +211,11 @@ export class MixerRow {
 	_onUpdateWidth() {
 		const width = this._settings.get_int('text-width');
 		this._textBox.style = `width: ${width}px`;
+	}
+
+	_onShowSubtitle(show) {
+		this._showSubtitle = show;
+		this._onSync();
 	}
 
 	_onDestroy() {

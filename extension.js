@@ -3,14 +3,14 @@
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
+import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 
-import {MixerManager} from './mixerManager.js';
-import {placeIndicator} from './utils.js';
+import { MixerManager } from './mixerManager.js';
+import { placeIndicator } from './utils.js';
 
 export default class SoundChiefExtension extends Extension {
     enable() {
@@ -95,12 +95,14 @@ export default class SoundChiefExtension extends Extension {
         this._manager?.destroy();
         this._manager = null;
 
+        this._section?.destroy();
+        this._empty?.destroy();
         this._indicator?.destroy();
-        this._indicator = null;
 
-        this._control = null;
+        this._indicator = null;
         this._section = null;
         this._empty = null;
+        this._control = null;
         this._soundSettings = null;
         this._settings = null;
     }

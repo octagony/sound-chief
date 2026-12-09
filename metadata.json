@@ -4,8 +4,7 @@
   "uuid": "soundchief@octagony.github.io",
   "url": "https://github.com/octagony/sound-chief",
   "shell-version": [
-    "50",
-    "51"
+    "50"
   ],
   "settings-schema": "org.gnome.shell.extensions.soundchief"
 }

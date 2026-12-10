@@ -1,6 +1,6 @@
 {
   "name": "soundchief",
-  "version": "0.0.5",
+  "version": "1.0.0",
   "description": "Controlling sound from different applications in GNOME",
   "author": "octagony",
   "type": "module",
